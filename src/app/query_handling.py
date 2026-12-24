@@ -20,7 +20,8 @@ class Searcher:
                  corpus_df: pd.DataFrame,
                  catalog_index: dict,
                  catalog_tokens: dict,
-                 id_col: str = 'product_id'):
+                 id_col: str = 'product_id',
+                 k: int = 18):
         self._ltr_model = model
         self._nlp = nlp
         self._corpus_bm25 = corpus_bm25
@@ -30,8 +31,9 @@ class Searcher:
         self._catalog_index = catalog_index
         self._catalog_tokens = catalog_tokens
         self._id_col = id_col
+        self._k = k
 
-    def _search(self, query, k=18):
+    def _search(self, query):
         q_clean = clean_text(query)
         q_lemma = lemmatize(q_clean, self._nlp)
         feature_cols = ['bm25',
@@ -45,7 +47,7 @@ class Searcher:
                                corpus_tfidf=self._corpus_tfidf,
                                corpus_df=self._corpus_df,
                                id_col=self._id_col,
-                               k=k)
+                               k=self._k)
 
         q_tokens = set(q_lemma.split())
         qn = max(len(q_tokens), 1)
@@ -64,7 +66,7 @@ class Searcher:
 
         X = np.array([[f[c] for c in feature_cols] for f in feats])
         scores = self._ltr_model.predict(X)
-        order = np.argsort(scores)[::-1][:k]
+        order = np.argsort(scores)[::-1][:self._k]
         return [cands[i] for i in order]
 
     def pick_three(self, query):

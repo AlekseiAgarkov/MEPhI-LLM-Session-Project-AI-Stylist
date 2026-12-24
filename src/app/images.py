@@ -65,7 +65,10 @@ def image_loads(url):
     name = _cache_name(url)
     path = os.path.join(CACHE_DIR, name)
     if os.path.exists(path):
-        _cache_order.move_to_end(name)
+        try:
+            _cache_order.move_to_end(name)
+        except:
+            print("failed move_to_end")
         return True
     try:
         r = requests.get(url, timeout=5)
