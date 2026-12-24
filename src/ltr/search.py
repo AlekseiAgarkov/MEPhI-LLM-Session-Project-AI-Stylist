@@ -51,6 +51,6 @@ def search(query,
         })
 
     X = np.array([[f[c] for c in feature_cols] for f in feats])
-    scores = ltr_model.predict(X, num_iteration=ltr_model.best_iteration)
+    scores = ltr_model.predict(X)
     order = np.argsort(scores)[::-1][:k]
     return [cands[i] for i in order]
