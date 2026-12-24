@@ -23,5 +23,7 @@ dependencies = [
     "gradio==6.34.0",
     "spacy==3.8.21",
     "rank-bm25==0.2.2",
-    "kagglehub==1.0.4"
+    "kagglehub==1.0.4",
+    "openai==3.76.1",
+    "python-dotenv==1.2.4"
 ]
