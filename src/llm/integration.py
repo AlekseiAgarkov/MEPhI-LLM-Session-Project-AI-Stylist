@@ -17,7 +17,7 @@ class Client:
             "additionalProperties": False}
 
     @staticmethod
-    def _generate_prompt(customer_input):
+    def _generate_prompt(customer_input, catalog_examples):
         PROMPT_TEMPLATE = """
     You are a fashion stylist assistant. You receive one customer request in any language.
 
@@ -35,6 +35,9 @@ class Client:
     - Shoes query = any footwear (sneakers, boots, loafers, etc.).
     - Do not include color in a query unless the customer explicitly mentions that color.
     - Do not include brand names.
+    
+    Catalog examples (real product titles from our catalog):
+    <<<CATALOG_EXAMPLES>>>
 
     Output format:
     Return strict JSON only. No text before or after. No markdown fences.
@@ -48,10 +51,12 @@ class Client:
     Customer request:
     <<<CUSTOMER_INPUT>>>
     """
-        return PROMPT_TEMPLATE.replace('<<<CUSTOMER_INPUT>>>', customer_input)
+        prompt = PROMPT_TEMPLATE.replace("<<<CUSTOMER_INPUT>>>", customer_input)
+        prompt = prompt.replace("<<<CATALOG_EXAMPLES>>>", catalog_examples)
+        return prompt
 
-    def call_llm(self, prompt):
-        content = self._generate_prompt(prompt)
+    def call_llm(self, prompt, catalog_examples):
+        content = self._generate_prompt(customer_input=prompt, catalog_examples=catalog_examples)
         response = self._client.chat.completions.create(
             model="qwen/qwen3.8-flash",
             messages=[

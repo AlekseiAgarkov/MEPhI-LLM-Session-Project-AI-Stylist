@@ -5,8 +5,8 @@ from pathlib import Path
 import gradio as gr
 from dotenv import load_dotenv
 
-from src.app.images import init_cache_order
 from src.app.handlers import init_catalog, build_gallery_rows
+from src.app.images import init_cache_order
 from src.app.query_handling import Searcher
 from src.llm.integration import Client
 from src.ltr.prediction import LTRPredictor
@@ -57,7 +57,8 @@ if __name__ == '__main__':
         catalog_index=catalog_index,
         catalog_tokens=catalog_tokens,
         id_col='product_id',
-        k=100)
+        candidate_pool_k=150,
+        k=90)
 
     logger.info("Initializing client...")
     llm_client = Client(api_key=os.getenv("API_KEY"),
@@ -65,7 +66,11 @@ if __name__ == '__main__':
 
 
     def run(customer_input):
-        styles = llm_client.call_llm(customer_input)
+        logger.info(f"Fetching examples ...")
+        catalog_examples = searcher.build_catalog_examples(customer_input, examples=10)
+
+        logger.info(f"Sending to LLM ...")
+        styles = llm_client.call_llm(prompt=customer_input, catalog_examples=catalog_examples)
 
         logger.info(f"Searching {styles['top']} ...")
         top_df = searcher.pick_three(query=styles['top'])

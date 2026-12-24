@@ -5,7 +5,7 @@ from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
 
 from src.app.images import image_loads
-from src.ltr.ranking import get_candidates
+from src.ltr.ranking import get_candidates, rank_by_bm25
 from src.preprocessing.lemmatization import lemmatize
 from src.preprocessing.text import clean_text
 
@@ -21,6 +21,7 @@ class Searcher:
                  catalog_index: dict,
                  catalog_tokens: dict,
                  id_col: str = 'product_id',
+                 candidate_pool_k: int = 100,
                  k: int = 18):
         self._ltr_model = model
         self._nlp = nlp
@@ -31,6 +32,7 @@ class Searcher:
         self._catalog_index = catalog_index
         self._catalog_tokens = catalog_tokens
         self._id_col = id_col
+        self._candidate_pool_k = candidate_pool_k
         self._k = k
 
     def _search(self, query):
@@ -47,7 +49,7 @@ class Searcher:
                                corpus_tfidf=self._corpus_tfidf,
                                corpus_df=self._corpus_df,
                                id_col=self._id_col,
-                               k=self._k)
+                               k=self._candidate_pool_k)
 
         q_tokens = set(q_lemma.split())
         qn = max(len(q_tokens), 1)
@@ -68,6 +70,11 @@ class Searcher:
         scores = self._ltr_model.predict(X)
         order = np.argsort(scores)[::-1][:self._k]
         return [cands[i] for i in order]
+
+    def build_catalog_examples(self, customer_input, examples=5):
+        idx = rank_by_bm25(query=customer_input, corpus_bm25=self._corpus_bm25, k=examples)
+        titles = self._corpus_df[self._id_col].iloc[idx].tolist()
+        return "\n".join(f"- {t}" for t in titles)
 
     def pick_three(self, query):
         ids = list(map(int, self._search(query)))
