@@ -1,5 +1,6 @@
 import hashlib
 import os
+import traceback
 from collections import OrderedDict
 from io import BytesIO
 
@@ -18,7 +19,7 @@ os.makedirs(CACHE_DIR, exist_ok=True)
 _cache_order = OrderedDict()
 
 
-def _init_cache_order(CACHE_DIR):
+def init_cache_order():
     files = [(f, os.path.getmtime(os.path.join(CACHE_DIR, f))) for f in os.listdir(CACHE_DIR)]
     for f, _ in sorted(files, key=lambda x: x[1]):
         _cache_order[f] = None
@@ -67,8 +68,8 @@ def image_loads(url):
     if os.path.exists(path):
         try:
             _cache_order.move_to_end(name)
-        except:
-            print("failed move_to_end")
+        except Exception:
+            traceback.print_exc()
         return True
     try:
         r = requests.get(url, timeout=5)
