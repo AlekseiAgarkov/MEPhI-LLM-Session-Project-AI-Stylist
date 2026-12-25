@@ -1,0 +1,25 @@
+.gallery-grid {
+    max-width: 1080px;
+    margin: 0 auto;
+}
+
+.gallery-grid .grid-wrap {
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow: visible !important;
+}
+
+.gallery-grid .grid-container {
+    overflow: visible !important;
+}
+
+.gallery-grid .thumbnail-item {
+    height: 200px !important;
+    max-height: 200px !important;
+}
+
+.gallery-grid .thumbnail-item img {
+    height: 100%;
+    width: 100%;
+    object-fit: contain;
+}

@@ -1,28 +1,14 @@
 import hashlib
 import os
 import traceback
-from collections import OrderedDict
 from io import BytesIO
 
-import matplotlib.pyplot as plt
-import numpy as np
 import requests
 from PIL import Image
-from dotenv import load_dotenv
 
-load_dotenv()
+from app.initialization import CACHE_DIR, CACHE_LIMIT, _cache_order
 
-CACHE_DIR = os.getenv("IMAGE_CACHE_DIR")
-CACHE_LIMIT = int(os.getenv("IMAGE_CACHE_LIMIT"))
-os.makedirs(CACHE_DIR, exist_ok=True)
-
-_cache_order = OrderedDict()
-
-
-def init_cache_order():
-    files = [(f, os.path.getmtime(os.path.join(CACHE_DIR, f))) for f in os.listdir(CACHE_DIR)]
-    for f, _ in sorted(files, key=lambda x: x[1]):
-        _cache_order[f] = None
+BLANK = Image.new('RGB', (256, 256), (255, 255, 255))
 
 
 def _cache_name(url):
@@ -85,17 +71,16 @@ def image_loads(url):
         return False
 
 
-def show_three(df, size=(256, 256)):
-    fig, axes = plt.subplots(1, 3, figsize=(9, 4))
-    for ax, (_, row) in zip(axes, df.iterrows()):
-        img = load_image_fit(row['first_photo_url'], size=size)
-        if img is None:
-            ax.imshow(np.ones((size[1], size[0], 3), dtype=np.uint8) * 255)
-        else:
-            ax.imshow(img)
-        ax.axis('off')
-        ax.set_title(f"{row['title']}\n{int(row['price']):,}₽".replace(',', ' '),
-                     fontsize=9,
-                     ha='center')
-    plt.tight_layout()
-    plt.show()
+def build_gallery_rows(logger, top_df, bottom_df, shoes_df):
+    rows = []
+    for i in range(3):
+        for name, df in (("top", top_df), ("bottom", bottom_df), ("shoes", shoes_df)):
+            logger.info(f"constructing {name}")
+            if i < len(df):
+                row = df.iloc[i]
+                img = load_image_fit(row['first_photo_url']) or BLANK
+                caption = f"{row['product_id']}: {row['title']}\n{int(row['price']):,}₽".replace(',', ' ')
+                rows.append((img, caption))
+            else:
+                rows.append((BLANK, ""))
+    return rows

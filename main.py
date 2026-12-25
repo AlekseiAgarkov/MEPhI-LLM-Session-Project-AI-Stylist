@@ -5,9 +5,9 @@ from pathlib import Path
 import gradio as gr
 from dotenv import load_dotenv
 
-from src.app.handlers import init_catalog, build_gallery_rows
-from src.app.images import init_cache_order
-from src.app.query_handling import Searcher
+from src.app.images import build_gallery_rows
+from src.app.initialization import init_catalog, init_cache_order, load_css
+from src.app.search import Searcher
 from src.llm.integration import Client
 from src.ltr.prediction import LTRPredictor
 from src.ltr.ranking import fit_bm25, fit_tfidf
@@ -23,6 +23,7 @@ if __name__ == '__main__':
 
     logger.info("Loading data...")
     catalog_df, catalog_index, catalog_tokens = init_catalog(data_p)
+    gallery_css = load_css(Path(os.getenv("ASSETS_PATH")))
 
     logger.info("Initializing cache...")
     init_cache_order()
@@ -83,30 +84,6 @@ if __name__ == '__main__':
         return gallery
 
 
-    GALLERY_CSS = """
-    .gallery-grid {
-        max-width: 1080px;
-        margin: 0 auto;
-    }
-    .gallery-grid .grid-wrap {
-        min-height: 0 !important;
-        max-height: none !important;
-        overflow: visible !important;
-    }
-    .gallery-grid .grid-container {
-        overflow: visible !important;
-    }
-    .gallery-grid .thumbnail-item {
-        height: 200px !important;
-        max-height: 200px !important;
-    }
-    .gallery-grid .thumbnail-item img {
-        height: 100%;
-        width: 100%;
-        object-fit: contain;
-    }
-    """
-
     with gr.Blocks() as demo:
         with gr.Column(scale=1, min_width=640):
             inp = gr.Textbox(
@@ -125,4 +102,4 @@ if __name__ == '__main__':
 
         btn.click(run, inputs=inp, outputs=[gal])
 
-    demo.launch(css=GALLERY_CSS)
+    demo.launch(css=gallery_css)
