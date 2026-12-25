@@ -52,6 +52,8 @@ def image_loads(url, cache_order):
     name = _cache_name(url)
     path = os.path.join(CACHE_DIR, name)
     if os.path.exists(path):
+        if name not in cache_order.keys():
+            cache_order[name] = None
         try:
             cache_order.move_to_end(name)
         except Exception:

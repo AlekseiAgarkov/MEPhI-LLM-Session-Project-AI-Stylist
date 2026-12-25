@@ -7,7 +7,7 @@ import rank_bm25
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
 
-from src.app.images import image_loads
+from src.app.images import image_loads, _cache_name
 from src.ltr.ranking import get_candidates, rank_by_bm25
 from src.preprocessing.lemmatization import lemmatize
 from src.preprocessing.text import clean_text

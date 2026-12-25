@@ -24,9 +24,10 @@ def init_catalog(data_p: Path):
     return catalog_df, catalog_index, catalog_tokens
 
 
-def init_cache_order():
+def init_cache_order(cache_dir=None):
     cache_order = OrderedDict()
-    files = [(f, os.path.getmtime(os.path.join(CACHE_DIR, f))) for f in os.listdir(CACHE_DIR)]
+    files = [(f, os.path.getmtime(os.path.join(cache_dir or CACHE_DIR, f)))
+             for f in os.listdir(cache_dir or CACHE_DIR)]
     for f, _ in sorted(files, key=lambda x: x[1]):
         cache_order[f] = None
 
