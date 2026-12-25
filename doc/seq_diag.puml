@@ -1,0 +1,41 @@
+@startuml
+'https://plantuml.com/sequence-diagram
+
+autonumber
+
+@startuml
+actor Пользователь
+participant "ИИ\nСтилист" as App
+database "Индексированный\nкаталог" as Catalog
+participant "Клиент\nVseLLM" as HTTP
+participant LLM
+participant Searcher
+database "Локальный\nкэш" as Cache
+
+Пользователь -> App : вводит описание стиля
+App -> Catalog : собирает образцы
+Catalog --> App : образцы
+App -> HTTP : отправляет описание стиля и образцы тектса
+HTTP -> LLM : запрос
+LLM --> HTTP : JSON c queries для top, bottom, shoes
+HTTP --> App : JSON
+App -> Searcher : запросы на поиск
+loop для каждой категории (top, bottom, shoes)
+  Searcher -> Catalog : поиск подходящих артикулов из каталога
+  Catalog --> Searcher : артикулы из каталога с URLs картинок
+  loop собираем по 3 изображения
+    Searcher -> Cache : есть изображение?
+    alt изображение найдено
+      Cache --> Searcher : изображение
+    else можно скачать, но нет в кэше
+      Searcher -> Cache : скачиваем и кешируем
+      Cache --> Searcher : изображение
+    else нет в кэше, скачать нельзя
+      Searcher -> Catalog : пробуем другой артикул из каталога
+      Catalog --> Searcher : следующий артикул
+    end
+  end
+end
+Searcher --> App : 3 изображение на категорию
+App -> Пользователь : строим галерею
+@enduml

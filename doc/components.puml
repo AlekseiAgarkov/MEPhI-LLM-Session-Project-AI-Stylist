@@ -1,0 +1,36 @@
+@startuml
+package "Взаимодействие с пользователем" {
+  component "Gradio App" as Gradio
+}
+
+
+
+package "Компоненты приложения" {
+  component "Searcher" as Searcher
+  component "OpeanAI LLM client" as LLMClient
+}
+
+package "Интеграции" {
+  component "VseLLM" as LLMProvider
+}
+
+package "Данные" {
+  component "Каталог" as Catalog
+}
+
+package "Компоненты поиска" {
+  component "Индексы каталога:\nBM25, TF-IDF" as IndexedCatalog
+  component "Learn-To-Rank модель\nна LightGBM" as LTR
+}
+
+Gradio --> Searcher
+Gradio --> LLMClient
+Searcher <--> LLMClient
+Searcher --> Catalog
+Searcher --> LTR
+Searcher --> IndexedCatalog
+LLMClient --> LLMProvider
+
+LTR ..> IndexedCatalog : обучена на
+IndexedCatalog ..> Catalog : извлечены из
+@enduml
