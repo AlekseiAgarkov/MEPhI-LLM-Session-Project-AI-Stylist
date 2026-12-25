@@ -11,7 +11,6 @@ CACHE_DIR = os.getenv("IMAGE_CACHE_DIR")
 os.makedirs(CACHE_DIR, exist_ok=True)
 
 CACHE_LIMIT = int(os.getenv("IMAGE_CACHE_LIMIT"))
-_cache_order = OrderedDict()
 
 
 def init_catalog(data_p: Path):
@@ -26,12 +25,15 @@ def init_catalog(data_p: Path):
 
 
 def init_cache_order():
+    cache_order = OrderedDict()
     files = [(f, os.path.getmtime(os.path.join(CACHE_DIR, f))) for f in os.listdir(CACHE_DIR)]
     for f, _ in sorted(files, key=lambda x: x[1]):
-        _cache_order[f] = None
+        cache_order[f] = None
+
+    return cache_order
 
 
 def load_css(assets_path: Path):
     with open(assets_path / "gallery_style.css", "r") as f:
-        gallery_css = f.readlines()
+        gallery_css = f.read()
     return gallery_css

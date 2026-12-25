@@ -1,3 +1,6 @@
+from collections import OrderedDict
+from typing import Optional
+
 import numpy as np
 import pandas as pd
 import rank_bm25
@@ -20,6 +23,7 @@ class Searcher:
                  corpus_df: pd.DataFrame,
                  catalog_index: dict,
                  catalog_tokens: dict,
+                 cache_order: Optional[OrderedDict] = None,
                  id_col: str = 'product_id',
                  candidate_pool_k: int = 100,
                  k: int = 18):
@@ -34,6 +38,7 @@ class Searcher:
         self._id_col = id_col
         self._candidate_pool_k = candidate_pool_k
         self._k = k
+        self._cache_order = cache_order or OrderedDict()
 
     def _search(self, query):
         q_clean = clean_text(query)
@@ -94,7 +99,7 @@ class Searcher:
         for part in parts:
             cand = part[~part['shop_name'].isin(used_brands)]
             for _, row in cand.iterrows():
-                if image_loads(row['first_photo_url']):
+                if image_loads(row['first_photo_url'], cache_order=self._cache_order):
                     picked.append(row)
                     used_brands.add(row['shop_name'])
                     break

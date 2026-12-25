@@ -26,7 +26,7 @@ if __name__ == '__main__':
     gallery_css = load_css(Path(os.getenv("ASSETS_PATH")))
 
     logger.info("Initializing cache...")
-    init_cache_order()
+    cache_order = init_cache_order()
 
     logger.info("Loading model...")
     model = LTRPredictor(model_path=data_p / "model" / "ltr_model.txt",
@@ -57,6 +57,7 @@ if __name__ == '__main__':
         corpus_df=catalog_df,
         catalog_index=catalog_index,
         catalog_tokens=catalog_tokens,
+        cache_order=cache_order,
         id_col='product_id',
         candidate_pool_k=150,
         k=90)
@@ -73,14 +74,18 @@ if __name__ == '__main__':
         logger.info(f"Sending to LLM ...")
         styles = llm_client.call_llm(prompt=customer_input, catalog_examples=catalog_examples)
 
-        logger.info(f"Searching {styles['top']} ...")
+        logger.info(f"Searching `{styles['top']}`")
         top_df = searcher.pick_three(query=styles['top'])
-        logger.info(f"Searching {styles['bottom']} ...")
+        logger.info(f"Searching `{styles['bottom']}`")
         bottom_df = searcher.pick_three(query=styles['bottom'])
-        logger.info(f"Searching {styles['shoes']} ...")
+        logger.info(f"Searching `{styles['shoes']}`")
         shoes_df = searcher.pick_three(query=styles['shoes'])
 
-        gallery = build_gallery_rows(logger=logger, top_df=top_df, bottom_df=bottom_df, shoes_df=shoes_df)
+        logger.info(f"Building gallery...")
+        gallery = build_gallery_rows(top_df=top_df,
+                                     bottom_df=bottom_df,
+                                     shoes_df=shoes_df,
+                                     cache_order=cache_order)
         return gallery
 
 
